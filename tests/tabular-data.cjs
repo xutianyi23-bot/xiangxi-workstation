@@ -1,0 +1,47 @@
+const assert=require('node:assert/strict');
+const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+const env=vm.createContext({assert,console,esc:String});
+for(const file of ['web/tabular.js','web/measurement.js','paper-station/web/station-data.js']){
+ vm.runInContext(fs.readFileSync(path.join(__dirname,'..',file),'utf8'),env,{filename:file});
+}
+vm.runInContext(String.raw`
+const sparse=parseSeries('X\tY\tZ\r\n1\t2\t3\r\n\t50\t600\r\n3\t4\t5\r\n4\t\t6');
+assert.deepEqual(sparse.points,[[1,2],[3,4]]);
+assert.equal(sparse.stats.peakAt,3);
+assert.equal(sparse.stats.excluded,2);
+assert.match(spectrumFigure({series:sparse}),/跳过 2 行/);
+assert.deepEqual(parseSeries('\t2\t1\n\t3\t5\n',2,3).points,[[2,1],[3,5]]);
+const csv=parseSeries('\uFEFF"Energy, eV","Signal ""A"""\r\n"−2",3E−2\r\n−1,6\r\n0,11\r\n1,+.12');
+assert.deepEqual([csv.xLabel,csv.yLabel],['Energy, eV','Signal "A"']);
+assert.deepEqual(csv.points,[[-2,.03],[-1,6],[0,11],[1,.12]]);
+assert.deepEqual(parseSeries('x;y\r1,25;2,7\r2;3').points,[[1.25,2.7],[2,3]]);
+assert.deepEqual(parseSeries('  X     Y\n  1  0  \n 2  2.5').points,[[1,0],[2,2.5]]);
+assert.equal(parseSeries('x,y\n0x10,2\n1,Infinity\n2,NaN\n1,2'),null);
+assert.throws(()=>parseSeries('x,y\n1,2\n2,3\n"3,4'),/引号/);
+assert.deepEqual(parseSeries('# instrument, model A\nX Y\n1 3\n2 4').points,[[1,3],[2,4]]);
+assert.deepEqual(parseSeries('model A, channel B\nX Y\n1 3\n2 4').points,[[1,3],[2,4]]);
+const flat=spectrumFigure({series:parseSeries('1 7\n2 7')});
+assert.equal(flat.split('>7</text>').length,2);
+assert.ok(flat.includes('M64.00 104.00 L574.00 104.00'));
+assert.doesNotMatch(spectrumFigure({series:parseSeries('-1e308 1e308\n1e308 -1e308')}),/NaN|Infinity/);
+const bare=stationTables([{name:'direct.csv',text:'1,10\n2,20\n3,30'}]);
+assert.equal(bare[0].columns[1].name,'列 2');
+const [summary]=stationStatistics(bare,[{table:'d1',value:'c2'}]);
+assert.equal(summary.groups[0].mean,20);assert.equal(summary.groups[0].n,3);
+const decimal='Group;Mass\n"A;B";2,5\n"A;B";3,5\n"C\nD";−1,25';
+const tables=stationTables([{name:'mass.csv',text:decimal}]);
+const [result]=stationStatistics(tables,[{table:'d1',value:'c2',group:'c1'}]);
+assert.deepEqual(result.groups.map(v=>[v.label,v.n,v.mean]),[['A;B',2,3],['C\nD',1,-1.25]]);
+assert.equal(stationTables([{name:'bad.csv',text:'x,y\n1,2\n2,3\n"3,4'}]).length,0);
+const multiple=stationTables([{name:'multi.xlsx',text:'xl/worksheets/values.xml\nA1=Value\nA2=42\nxl/worksheets/sheet1.xml\nA1=Group\tB1=Note\tC1=Signal\nA2=A\tC2=15\nA3=A\tB3=none\nA4=A\tC4=5'}]);
+assert.deepEqual(multiple.map(table=>table.name),['multi.xlsx / values','multi.xlsx / sheet1']);
+assert.deepEqual(multiple[1].values,[['A','','15'],['A','none',''],['A','','5']]);
+const [grouped]=stationStatistics(multiple,[{table:'d2',value:'c3',group:'c1'}]);
+assert.equal(grouped.groups[0].n,2);assert.equal(grouped.groups[0].mean,10);assert.equal(grouped.excluded,1);
+const large=Array.from({length:60000},(_,i)=>i+'\t'+(i===23456?100:5)).join('\n');
+const dense=parseSeries(large);
+assert.equal(dense.stats.count,60000);
+assert.equal(dense.stats.peakAt,23456);
+assert.ok(dense.points.length<=1000&&dense.points.some(([x,y])=>x===23456&&y===100));
+`,env);
+console.log('通过：稀疏 TSV、带引号 CSV、跨行标签、负号与科学计数法、小数逗号、异常输入和 6 万点保峰抽稀。');

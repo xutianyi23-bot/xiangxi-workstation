@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleExecutable</key><string>PaperStation</string>
+    <key>CFBundleIdentifier</key><string>studio.xiangxi.paperstation</string>
+    <key>CFBundleName</key><string>相析-论文工作站</string>
+    <key>CFBundleDisplayName</key><string>相析-论文工作站</string>
+    <key>CFBundleIconFile</key><string>Workspace</string>
+    <key>CFBundlePackageType</key><string>APPL</string>
+    <key>CFBundleVersion</key><string>8</string>
+    <key>CFBundleShortVersionString</key><string>0.2.3</string>
+    <key>LSMinimumSystemVersion</key><string>13.0</string>
+    <key>NSHighResolutionCapable</key><true/>
+    <key>NSHumanReadableCopyright</key><string>© 2026 徐天翼（笔名：鸡腿堡）。GNU GPL 第 3 版（GPL-3.0-only）。</string>
+</dict>
+</plist>

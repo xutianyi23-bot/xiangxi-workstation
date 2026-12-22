@@ -1,0 +1,45 @@
+const p=paper();
+const read=async draft=>askBatch('wordRead',{file:draft.wordFile});
+const repeated='Control mass was 25 mg.';
+const revised='Control mass was 28 mg.';
+const verify=async target=>{
+ const doc=await read(target.drafts.at(-1));
+ const rows=wordRowsText(doc.rows).filter(text=>text.startsWith('Control mass'));
+ check(JSON.stringify(rows)===JSON.stringify([repeated,repeated,revised]),'修改了错误的重复段落 '+JSON.stringify(rows));
+ check(doc.figures.length===2&&doc.figures[0].widthCM===7.5&&doc.figures[1].widthCM===12,'插图后调整了另一张图');
+};
+if(!reopened){
+ const target=newPaperTarget('Review');
+ p.paperTargets.push(target);p.currentTarget=target.id;
+ const texts=['Results','First item','Second item',repeated,repeated,repeated];
+ const doc=await askBatch('wordCreate',{document:{paragraphs:texts.map(text=>({runs:[{text}]}))}});
+ const base=wordDraft('Study.docx',doc.file,'英文',doc.rows);
+ target.drafts.push(base);target.activeDraft=base.id;
+ const stats=stationStatistics(stationTables([{name:'a.csv',text:'index,mass\n1,25\n2,27'}]),[{table:'d1',value:'c2'}]);
+ const plot=(source,after,caption)=>stationFigureCandidates({charts:[{after,caption,title:caption,result:'stat1'}]},stats,stationDocRows(source),[],false)[0];
+ const approve=id=>stationApprove(scope(),target,id);
+ const first=plot(doc,'p5','Figure 1');
+ target.approvalRuns=[{id:uid(),base:base.id,digest:doc.digest,items:[first]}];
+ await approve(first.id);
+ const prior=target.drafts.at(-1);
+ const before=await read(prior);
+ check(before.figures[0]?.drawingID,'原图没有稳定的编号');
+ const second=plot(before,'p2','Figure 2');
+ const resize=stationFigureCandidates({resizes:[{id:'fig1',widthCM:12}]},stats,[],before.figures,true)[0];
+ const assessment=await askBatch('wordAssess',{file:prior.wordFile,digest:before.digest,change:{edits:[{id:'p5.0',text:revised}]}});
+ const number={...assessment.paragraphs[0],paragraph:'p5',id:uid(),kind:'paragraph',state:'pending',position:6,category:'numeric'};
+ const session={id:uid(),base:prior.id,digest:before.digest,items:[second,resize,number]};
+ target.approvalRuns.push(session);
+ await approve(second.id);
+ check(number.paragraph==='p7'&&number.changes[0].id==='p7.0','插图后未同步段落位置');
+ await approve(number.id);
+ await approve(resize.id);
+ await approve(resize.id);
+ check(target.drafts.length===5,'重复确认产生了多余版本');
+ await verify(target);
+ check((await read(prior)).digest===before.digest,'旧版被改动');
+ save(false);await tick();check(true);
+ return '先插图再确认同文段落、原图缩放、重复确认拦截通过';
+}
+await verify(currentTarget(p));
+return '五个 Word 版本重开通过';
