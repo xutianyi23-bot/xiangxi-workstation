@@ -26,7 +26,7 @@ function save(refresh=true,onSaved){
  if(refresh)render();
 }
 function emptyWorkspace(){
- const canImport=native&&typeof importSetup==='function'&&accessOS==='macOS';
+ const canImport=native&&typeof importSetup==='function'&&(accessOS==='macOS'||!!window.xiangxiWindows);
  const open=typeof pendingImport!=='undefined'&&pendingImport;
  return '<section class="box emptyWorkspace"><h2>还没有课题</h2>'+
   '<p>新建课题后，可以按研究体系整理文献、实验和日程。</p>'+
@@ -339,7 +339,7 @@ app.addEventListener('click',e=>{
  case 'project':case 'createProject':case 'importProject':
   if(pending||pc.busy){toast('请等待当前助手返回。');return}
   if(a==='importProject')return importSetup();
-  return a==='createProject'||!native||accessOS==='Windows'?projectForm(false):projectEntry();
+  return a==='createProject'||!native?projectForm(false):projectEntry();
  case 'editProject':return projectForm(true,id);
  case 'system':return systemForm('');
  case 'editSystem':return systemForm(id);

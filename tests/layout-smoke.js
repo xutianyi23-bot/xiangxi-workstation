@@ -22,6 +22,14 @@ for(const code of languages){
   render();await Promise.resolve();await Promise.resolve();
   const main=document.querySelector('main');
   const over=main.scrollWidth-main.clientWidth;
+  const rail=document.querySelector('aside');
+  if(rail&&rail.scrollWidth>rail.clientWidth+2)results.push([code,page,'侧栏水平溢出',rail.scrollWidth-rail.clientWidth]);
+  if(station&&window.xiangxiWindows){
+   const backup=rail.querySelector('[data-a="stationBackup"]'),state=rail.querySelector('#status');
+   check(backup&&!backup.disabled&&backup.scrollWidth<=backup.clientWidth+1,'桌面备份按钮不可用或文字溢出');
+   check(getComputedStyle(backup).color==='rgb(255, 255, 255)','深色侧栏中的按钮对比度异常');
+   if(code==='zh-Hans')check(backup.offsetHeight<=37&&state.offsetHeight<=22,'中文备份入口或保存状态换行');
+  }
   const clipped=[...main.querySelectorAll('button,select,input,textarea')].filter(el=>el.getClientRects().length&&el.offsetWidth>0&&el.scrollWidth>el.clientWidth+4&&!el.closest('details:not([open])')&&el.tagName!=='SELECT');
   if(over>2||clipped.length)results.push([code,page,over,clipped.slice(0,4).map(el=>[el.dataset.a||el.id||el.tagName,el.scrollWidth-el.clientWidth])]);
   check(true);

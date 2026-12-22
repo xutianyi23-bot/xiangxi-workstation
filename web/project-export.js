@@ -66,7 +66,7 @@ function exportProject(scopeArea='',systemId='',batchId=''){
 }
 async function writeProjectExport(p,rows,format){
  if(!native)throw Error('请在 Mac App 中导出。');
- if(format==='docx'&&rows.length===1&&rows[0].manuscript?.wordFile&&accessOS==='macOS'){await exportWord(rows[0].manuscript);return}
+ if(format==='docx'&&rows.length===1&&rows[0].manuscript?.wordFile&&(accessOS==='macOS'||!!window.xiangxiWindows)){await exportWord(rows[0].manuscript);return}
  const paragraphs=[],images=[],notes=[];
  const paragraph=(text,style)=>paragraphs.push({style,runs:[{text}]});
  paragraph(p.name,'Title');

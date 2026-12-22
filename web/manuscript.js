@@ -11,10 +11,10 @@ function paperTargets(s){
 function currentTarget(s){const ts=paperTargets(s);return ts.find(t=>t.id===s.currentTarget)||ts[0]}
 function selectedAuthors(t){return (t.authors||[]).map(id=>db.authors?.find(a=>a.id===id)).filter(Boolean)}
 function paperPanel(s){
- if(native&&accessOS==='macOS'&&typeof wordPanel==='function')return wordPanel(s);
+ if(native&&(accessOS==='macOS'||!!window.xiangxiWindows)&&typeof wordPanel==='function')return wordPanel(s);
  const targets=paperTargets(s),t=currentTarget(s),draft=t&&(t.drafts.find(d=>d.id===t.activeDraft)||t.drafts.at(-1));
  const tab=s.paperTab==='revise'?'revise':s.paperTab==='corpus'?'corpus':s.paperTab==='experiment'?'experiment':'drafts';
- const importButton=native&&accessOS==='macOS'?btn('导入自己的手稿','paperImport','primary'):'';
+ const importButton=native&&(accessOS==='macOS'||!!window.xiangxiWindows)?btn('导入自己的手稿','paperImport','primary'):'';
  const journal='<div class="sect"><h2>目标期刊</h2>'+btn('添加目标期刊','paperNew','btn')+'</div><div class="actions">'+targets.map(x=>btn(x.name,'paperSelect',x===t?'btn selectedPlan':'btn',x.id)).join('')+'</div>';
  const tabs='<nav class="libraryTabs">'+[['drafts','稿件与改稿'],['corpus','期刊语料'],['experiment','从实验起草'],['revise','审稿意见']].map(([id,label])=>btn(label,'paperTab',tab===id?'btn selectedPlan':'btn',id)).join('')+'</nav>';
  let panel='';
@@ -35,13 +35,13 @@ function paperPanel(s){
 }
 
 function targetForm(s,t,identity,learn=false){
- if(accessOS==='macOS'&&native&&!identity){
+ if((accessOS==='macOS'||!!window.xiangxiWindows)&&native&&!identity){
   if(!t?.publisher||!publishers().some(p=>p.id===t.publisher))return journalPicker(s,t,choice=>targetForm(s,t,choice,learn));
   identity={name:t.name,publisher:t.publisher,issns:t.issns||[]};
  }
 
  if(!t&&identity)t=paperTargets(s).find(target=>!target.unassigned&&compactName(target.name)===compactName(identity.name));
- const minimum=native&&accessOS==='macOS'?1:10;
+ const minimum=native&&(accessOS==='macOS'||!!window.xiangxiWindows)?1:10;
  const c=scope(),markers=Object.entries(paperMarkerNames).map(([k,v])=>option(k,v,t?.marker===k)).join('');
  form(t?'期刊与排版设置':'添加目标期刊',field('name','期刊全称或 ISSN',identity?.name||t?.name,'text',true)+(identity?'<p>'+esc(publishers().find(p=>p.id===identity.publisher)?.name)+'</p><button type="button" class="btn" id="chooseJournalAgain">重新选择论文提供商和期刊</button>':'')+
  `<label>稿件语言<select name="lang">${['英文','中文'].map(x=>option(x,x,x===(t?.lang||'英文'))).join('')}</select></label>`+
@@ -53,7 +53,7 @@ function targetForm(s,t,identity,learn=false){
   if(d.style&&!/^[a-z0-9][a-z0-9-]*$/.test(d.style))throw Error('请填写 CSL 文件名中的样式标识。');
   const target=t||newPaperTarget(d.name);if(t&&s.journal===t.name)s.journal=d.name;if(t?.unassigned)for(const draft of t.drafts)draft.journal=d.name;Object.assign(target,{...d,...identity,count,unassigned:false});if(!t)s.paperTargets.push(target);
   s.currentTarget=target.id;if(!s.journal)s.journal=d.name;
-  if((learn||accessOS==='Windows')&&native&&db.aiChoices.corpus?.model)queueMicrotask(()=>learnJournal(c,target.id));
+  if(learn&&native&&db.aiChoices.corpus?.model)queueMicrotask(()=>learnJournal(c,target.id));
  },f=>{if(identity)f.querySelector('#chooseJournalAgain').onclick=()=>journalPicker(s,t,choice=>targetForm(s,t,choice,learn));if(t||identity)f.elements.name.readOnly=true;f.elements.count.min=minimum;f.elements.count.max=15});
 }
 function authorForm(id,target){
@@ -153,7 +153,7 @@ async function institutionCorpus(c,t,catalog,progress){
 async function collectJournal(c,t,progress,shouldContinue=()=>true){
  const count=()=>t.corpus.filter(r=>r.file).length,provider=t.publisher&&publishers().find(p=>p.id===t.publisher);
  if(t.publisher&&!provider)throw Error('所选论文提供商已移除，请重新选择。');
- const live=()=>shouldContinue()&&journalObject(c,t.id)===t,mac=native&&accessOS==='macOS',visited=new Set(),issues=new Set(),limited=new Set(),sessionCandidates=[];
+ const live=()=>shouldContinue()&&journalObject(c,t.id)===t,mac=native&&(accessOS==='macOS'||!!window.xiangxiWindows),visited=new Set(),issues=new Set(),limited=new Set(),sessionCandidates=[];
  let unavailable=0,duplicate=0,closed=false;
  const key=JSON.stringify([t.name,t.issns,t.publisher]);
  let cursor=t.catalogKey===key?t.catalogCursor:null;
@@ -314,7 +314,7 @@ function journalSettings(t){
 }
 async function writeManuscript(c,t,feedback="",previous=null,standalone=null){
  const s=locate(c),ai=standalone?.model||selectedAI('manuscript'),authors=selectedAuthors(t).map(a=>({...a,corresponding:t.corresponding===a.id}));
- const word=!!native&&accessOS==='macOS',profile=t.profile||t.corpus.find(r=>r.sampleProfile)?.sampleProfile||{marker:'bracket',template:'{authors}. {title}. {journal} {year}. {doi}',columns:1,font:'serif'};
+ const word=!!native&&(accessOS==='macOS'||!!window.xiangxiWindows),profile=t.profile||t.corpus.find(r=>r.sampleProfile)?.sampleProfile||{marker:'bracket',template:'{authors}. {title}. {journal} {year}. {doi}',columns:1,font:'serif'};
  if(!word&&!authors.length)throw Error('请先选择本稿作者。');
  if(word?!t.corpus.some(r=>r.file):!t.profile||t.profile.n<10)throw Error('请先准备目标期刊全文语料。');
  if(word&&!standalone&&!authors.length)authors.push({name:'Author1'},{name:'Author2'});
@@ -451,7 +451,7 @@ function manuscriptClick(a,id){
  if(!t)return true;
  if(a==='paperSettings')targetForm(s,t);
  if(a==='paperVersion'){t.activeDraft=id;save()}
- if(a==='paperLearn'){if(native&&accessOS==='macOS'&&(!t.publisher||!publishers().some(p=>p.id===t.publisher)))targetForm(s,t,null,true);else void learnJournal(c,t.id)}
+ if(a==='paperLearn'){if(native&&(accessOS==='macOS'||!!window.xiangxiWindows)&&(!t.publisher||!publishers().some(p=>p.id===t.publisher)))targetForm(s,t,null,true);else void learnJournal(c,t.id)}
  if(a==='paperAttach')attachCorpus(s,t);
  if(a==='paperCorpusOpen'){const r=t.corpus.find(r=>r.id===id);if(r)send('openReference',{file:r.file})}
  if(a==='paperByline')bylineForm(t);
@@ -498,6 +498,6 @@ async function manuscriptDocument(d){
 }
 async function exportWord(d){
  if(!native)throw Error('请在 Mac App 中导出 Word。');
- if(d.wordFile&&accessOS==='macOS'){send('wordExport',{file:d.wordFile,link:d.wordLink||'',name:d.title});return}
+ if(d.wordFile&&(accessOS==='macOS'||!!window.xiangxiWindows)){send('wordExport',{file:d.wordFile,link:d.wordLink||'',name:d.title});return}
  send('exportResearch',{format:'docx',...await manuscriptDocument(d)});
 }

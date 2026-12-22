@@ -1,0 +1,180 @@
+{
+  "type": "object",
+  "properties": {
+    "edits": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "text"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "roles": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "title",
+              "heading",
+              "body",
+              "abstract",
+              "caption",
+              "authors"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "role"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "layout": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "columns": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "font": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "titleAlign": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "bodyAlign": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "titlePt": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "headingPt": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "bodyPt": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "abstractPt": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "captionPt": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "authorsPt": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "afterPt": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "lineMultiple": {
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "columns",
+            "font",
+            "titleAlign",
+            "bodyAlign",
+            "titlePt",
+            "headingPt",
+            "bodyPt",
+            "abstractPt",
+            "captionPt",
+            "authorsPt",
+            "afterPt",
+            "lineMultiple"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "authorAfter": {
+      "type": "string"
+    },
+    "figures": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "widthCM": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "widthCM"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "edits",
+    "roles",
+    "layout",
+    "authorAfter",
+    "figures"
+  ],
+  "additionalProperties": false
+}

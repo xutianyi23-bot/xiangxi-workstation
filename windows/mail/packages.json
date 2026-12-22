@@ -1,0 +1,47 @@
+{
+  "mailkit": {
+    "sha256": "03bbdd7320fbf4d61d2c9e66d410adbb9485c33f9fe5ad32ba33f5abe29530d8",
+    "target": "net47",
+    "version": "5.2.0"
+  },
+  "microsoft.bcl.asyncinterfaces": {
+    "sha256": "9463c891bfd03be08936a5a35365377bbc24e48eb2ca47fbb5db12e96d8edf8d",
+    "target": "net462",
+    "version": "10.0.0"
+  },
+  "mimekit.core": {
+    "sha256": "bb840f7489ef718d1d3194aab3431e065e0592da890fd1c9736b9c57064a250c",
+    "target": "net47",
+    "version": "5.2.0"
+  },
+  "system.buffers": {
+    "sha256": "b00451e91d016fbec091ad1e361f3a7015e1d91d4047f7e48a74455b2a673d79",
+    "target": "net462",
+    "version": "4.6.1"
+  },
+  "system.formats.asn1": {
+    "sha256": "2bd2b191aece6d3172789241c8fb5e482cea136e97d002a4940ccfc9c9834a3f",
+    "target": "net462",
+    "version": "10.0.0"
+  },
+  "system.memory": {
+    "sha256": "26078aeb758c9ae985e8bf851f973026061da6a5eb4837204d0c2d2204c72955",
+    "target": "net462",
+    "version": "4.6.3"
+  },
+  "system.numerics.vectors": {
+    "sha256": "2bc500a86dcb02f2032d6d877f9e2d6e9e4a79080e57239b4198679d4031f2c7",
+    "target": "net462",
+    "version": "4.6.1"
+  },
+  "system.runtime.compilerservices.unsafe": {
+    "sha256": "5f6a7f53af3465f92beb6da873ebe0e496206c313313b98badee4355a6b25937",
+    "target": "net462",
+    "version": "6.1.2"
+  },
+  "system.threading.tasks.extensions": {
+    "sha256": "1abc92c7517a021ead7e79d0b7f3c70be75bce0fac7cfe3b38e157d32245ff1a",
+    "target": "net462",
+    "version": "4.6.3"
+  }
+}

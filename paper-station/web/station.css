@@ -22,11 +22,39 @@
 .station-brand img { width: 36px; height: 36px; border-radius: 9px; }
 .station-brand strong { display: block; font-size: 18px; letter-spacing: .08em; }
 .station-brand span { display: block; font-size: 12px; color: #d8cce8; margin-top: 3px; }
-.station-rail nav { display: grid; gap: 4px; }
+.station-rail nav { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
+.station-brand > div, .station-rail .nav { min-width: 0; overflow-wrap: anywhere; white-space: normal; }
+.station-rail .nav { max-width: 100%; line-height: 1.4; hyphens: auto; }
+.station-rail .nav svg { flex: none; }
 .station-rail .nav { padding: 11px 12px; margin: 0; border-radius: 8px; color: #e4daef; }
 .station-rail .nav:hover { background: #35264a; }
 .station-rail .nav.active { background: #44325e; color: #fff; }
-.station-rail .bottom { border-color: #463755; color: #cfc3de; display: flex; justify-content: space-between; gap: 5px; }
+.station-rail .bottom {
+  border-color: #504160;
+  color: #dfd4ed;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px 7px;
+  line-height: 1.5;
+}
+.station-rail .bottom #status { overflow-wrap: anywhere; }
+.station-rail .bottom .link {
+  grid-column: 1 / -1;
+  border: 1px solid #806a9c;
+  border-radius: 7px;
+  color: #fff;
+  background: #42315a;
+  padding: 7px 6px;
+  font-weight: 500;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.station-rail .bottom .link:hover { background: #574173; }
+.station-rail .bottom .link:focus-visible { outline: 2px solid #f1dbff; outline-offset: 2px; }
+.station-rail .bottom .link:disabled { opacity: .8; }
+.station-rail .bottom [data-a="retrySave"] { order: 1; border-color: #f2b197; }
+.station-rail .bottom [data-a="stationBackup"] { order: -1; }
 .station-main { background: var(--surface); }
 .station-toolbar { padding: 0 29px; min-height: 58px; display: flex; gap: 12px; align-items: center; justify-content: space-between; background: #fff; border-bottom: 1px solid var(--line); }
 .station-toolbar strong { font-size: 14px; }

@@ -1,7 +1,7 @@
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
 const root=path.join(__dirname,'..','web');
 const el={innerHTML:'',style:{},addEventListener(){},querySelector(){return {scrollTop:0}}};
-const mailPageFixture=JSON.parse(require("node:child_process").execFileSync("python3",["-B",path.join(__dirname,"mail_fixture.py")],{encoding:"utf8"}));
+const mailPageFixture=JSON.parse(require("node:child_process").execFileSync(process.platform==="win32"?"python":"python3",["-B",path.join(__dirname,"mail_fixture.py")],{encoding:"utf8"}));
 const ctx=vm.createContext({mailPageFixture,assert,crypto,console,TextEncoder,setInterval(){},setTimeout,clearTimeout,queueMicrotask,document:{querySelector:()=>el},window:{addEventListener(){},webkit:{messageHandlers:{workspace:{postMessage(){}}}}}});
 for(const [,file] of fs.readFileSync(path.join(root,'index.html'),'utf8').matchAll(/<script src="([^"]+)"/g))vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),ctx);
 vm.runInContext(`(async()=>{

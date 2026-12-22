@@ -1,0 +1,19 @@
+相析 Windows 版随附以下未修改的第三方二进制组件，源码内的 packages.json 记录版本、编译目标与包校验值。
+
+Microsoft.Web.WebView2 · Copyright Microsoft Corporation
+https://www.nuget.org/packages/Microsoft.Web.WebView2
+许可见 WebView2.txt。操作系统提供 WebView2 Runtime。
+
+PdfPig · Copyright UglyToad and contributors
+https://github.com/UglyToad/PdfPig
+许可见 PdfPig-Apache-2.0.txt。
+
+MailKit、MimeKit.Core · Jeffrey Stedfast，.NET Foundation and Contributors
+https://github.com/jstedfast/MailKit
+https://github.com/jstedfast/MimeKit
+许可见 dotnet-MIT.txt。仅主工作站使用。
+
+Microsoft.Bcl.AsyncInterfaces、System.Formats.Asn1、System.Threading.Tasks.Extensions、Microsoft.Bcl.HashCode、System.Memory、System.Buffers、System.Numerics.Vectors、System.Runtime.CompilerServices.Unsafe
+Copyright .NET Foundation and Contributors
+https://github.com/dotnet/runtime
+许可见 dotnet-MIT.txt。

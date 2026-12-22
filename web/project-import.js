@@ -13,7 +13,7 @@ function importMeter(){
  if(s.pauseRequested)label=s.scanning?'扫描结束后保存并暂停':'完成当前步骤后暂停';
  if(s.paused)label=(s.pauseSaveError?'已暂停（仅当前窗口） · ':'已暂停 · ')+(routing?'待判断的文件 ':'已识别 ')+processed+' / '+total;
  const meter=s.scanning||s.committing?'<progress></progress>':'<progress value="'+processed+'" max="'+(total||1)+'"></progress>';
- const canPause=accessOS==='macOS'&&!s.committing;
+ const canPause=(accessOS==='macOS'||!!window.xiangxiWindows)&&!s.committing;
  const action=s.paused?btn('继续导入','resumeImport','link'):canPause&&!s.pauseRequested?btn('暂停','pauseImport','link'):'';
  return '<div id="importProgress" class="importMeter">'+meter+'<span role="status">'+esc(label)+'</span>'+action+((s.controller||s.paused)&&!s.savingPause?btn('终止','stopImport','link'):'')+'</div>';
 }
@@ -65,7 +65,7 @@ function projectEntry(){
 function importSetup(){
  if(importBusy)return toast('正在整理已有课题，请稍候。');
  if(pendingImport)return pendingImport.paused?resumeImport():reviewWorkspace();
- const mac=accessOS==='macOS',preferred=db.aiChoices.workspaceImport?.model?'standard':'local';
+ const mac=(accessOS==='macOS'||!!window.xiangxiWindows),preferred=db.aiChoices.workspaceImport?.model?'standard':'local';
  const modes=mac?'<label>识别方式<select name="mode">'+option('local','粗略识别（快）',preferred==='local')+option('standard','标准识别（推荐）',preferred==='standard')+option('deep','精确识别（慢）',false)+'</select></label><p id="importHint"></p>':'';
  form('导入已有课题',modes+'<div id="importAI">'+modelSelectors('workspaceImport')+'</div>',d=>{
   const mode=d.mode||(mac?'local':'deep'),ai=mode==='local'?null:selectedAI('workspaceImport');queueMicrotask(()=>startWorkspace(ai,mode).catch(e=>toast(e.message)));

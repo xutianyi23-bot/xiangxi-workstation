@@ -34,7 +34,7 @@ function reviewClick(a,id,s,t){
    stationRevisionForm(c,t,draft,item.quote,{title:'按审稿意见修改 Word',onSaved:next=>{item.applied=next.id;save()}});
    return true;
   }
-  if(draft.wordFile&&accessOS==='macOS'){form('按审稿意见修改 Word 全文',noteBlock(item.quote)+modelSelectors('manuscript'),()=>{void reviseWord(c,t,draft,item.quote).then(next=>{if(next){item.applied=next.id;save()}})});return true}
+  if(draft.wordFile&&(accessOS==='macOS'||!!window.xiangxiWindows)){form('按审稿意见修改 Word 全文',noteBlock(item.quote)+modelSelectors('manuscript'),()=>{void reviseWord(c,t,draft,item.quote).then(next=>{if(next){item.applied=next.id;save()}})});return true}
   const choices=draft.sections.flatMap((s,i)=>s.paragraphs.map((p,j)=>({key:i+'-'+j,i,j,label:s.heading+' · '+p.map(v=>v.text).join(' ').slice(0,64)})));
   form('选择要修改的段落',noteBlock(item.quote)+'<label>段落<select name="paragraph">'+choices.map(x=>option(x.key,x.label,false)).join('')+'</select></label>'+modelSelectors('manuscript'),d=>{
    const ai=selectedAI('manuscript'),pos=choices.find(v=>v.key===d.paragraph),old=draft.sections[pos.i].paragraphs[pos.j],before=old.map(v=>v.text).join(' ');
@@ -61,7 +61,7 @@ function reviewClick(a,id,s,t){
    stationRevisionForm(c,t,draft,item.quote,{title:'按审稿意见修改 Word',onSaved:next=>{item.applied=next.id;save()}});
    return true;
   }
-  if(draft.wordFile&&accessOS==='macOS'){void reviseWord(c,t,draft,item.quote).then(next=>{if(next){item.applied=next.id;save()}});return true}
+  if(draft.wordFile&&(accessOS==='macOS'||!!window.xiangxiWindows)){void reviseWord(c,t,draft,item.quote).then(next=>{if(next){item.applied=next.id;save()}});return true}
   const next=copyManuscriptDraft(draft);next.sections[q.i].paragraphs[q.j]=q.paragraph;
   const used=new Set(next.sections.flatMap(s=>s.paragraphs.flatMap(p=>p.flatMap(v=>v.refs.map(r=>r.id)))));
   next.refs=next.refs.filter(x=>used.has(x.id));next.id=uid();next.feedback=item.quote;next.date=localDay();t.drafts.push(next);t.activeDraft=next.id;item.applied=next.id;save();

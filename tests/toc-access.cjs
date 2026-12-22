@@ -19,7 +19,7 @@ click('nav','toc');assert.match(app.innerHTML,/新建 TOC 图/);assert.match(app
 const fixture={title:'A & B',caption:'Caption <1>',nodes:[{id:'A',shape:'ellipse',label:'起点',x:10,y:30,w:60,h:40,fill:'#ffcc00'},{id:'B',shape:'hexagon',label:'<终点>',x:300,y:60,w:70,h:60,fill:'#ccffaa'}],edges:[{from:'A',to:'B',label:'A & B',arrow:true}]};
 context.fixture=fixture;
 const [xml,svg]=run('var graph=normalizeTOC(fixture);[tocDrawio(graph),tocSVG(graph)]');
-execFileSync('python3',['-c',`import json,sys,xml.etree.ElementTree as E
+execFileSync(process.platform==='win32'?'python':'python3',['-c',`import json,sys,xml.etree.ElementTree as E
 x,s=map(E.fromstring,json.load(sys.stdin))
 cells=x.findall('.//mxCell')
 vertices={c.get('id') for c in cells if c.get('vertex')=='1'}

@@ -2,7 +2,7 @@
 
 const app = document.querySelector('#app');
 const dialog = document.querySelector('#editor');
-const bridge = window.webkit?.messageHandlers?.workspace;
+const bridge = window.webkit?.messageHandlers?.workspace || window.xiangxiWindows;
 const native = Boolean(bridge);
 const openIndex = {
  id:'open-index', name:'公开期刊目录', prefix:'',
@@ -75,6 +75,7 @@ function paper() { return db.papers.find(p => p.id === db.active); }
 function scope() { return {system:db.active}; }
 function locate(context) { return db.papers.find(p => p.id === context.system); }
 
+let stationBackupBusy=false;
 function save(refresh = true) {
  persistWorkspace('xiangxi-paper-station-preview');
  if (refresh) render();
@@ -304,7 +305,8 @@ function render() {
   '" data-a="nav" data-id="'+key+'" '+(key===view?'aria-current="page"':'')+'><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">'+
   navIcons[key]+'</svg>'+label+'</button>').join('');
  app.innerHTML = '<aside class="station-rail"><div class="station-brand"><img src="xiangxi.svg" alt=""><div><strong>相析</strong><span>论文工作站</span></div></div>'+
-  '<nav aria-label="应用导航">'+navigation+'</nav><div class="bottom">'+saveIndicator()+'<span>'+esc(stationVersion)+'</span></div></aside>'+
+  '<nav aria-label="应用导航">'+navigation+'</nav><div class="bottom">'+saveIndicator()+
+  (window.xiangxiWindows?btn(stationBackupBusy?'正在备份…':'备份到桌面','stationBackup','link','',stationBackupBusy):'')+'<span>'+esc(stationVersion)+'</span></div></aside>'+
   '<main class="main station-main"><div class="station-toolbar"><strong>'+views[view]+'</strong>'+(['work','screen'].includes(view)
    ?'<div class="actions"><label>论文<select id="stationPaper" aria-label="切换论文">'+db.papers.map(item => option(item.id,item.name,item===p)).join('')+
     '</select></label>'+btn('＋ 新建论文','stationNew')+'</div>':'')+'</div><div class="page station-page">'+
@@ -600,6 +602,13 @@ app.addEventListener('click', async event => {
  try {
   switch (a) {
    case 'retrySave': save(false); return;
+   case 'stationBackup':
+    if (!stationBackupBusy&&window.xiangxiWindows) {
+     stationBackupBusy=true; render();
+     try {send('workspaceBackup',{mode:'desktop',state:db});}
+     catch(error) {stationBackupBusy=false; render(); throw error;}
+    }
+    return;
    case 'nav':
     if (id in views) { view=id; render(); app.querySelector('main').scrollTop=0; }
     return;
@@ -703,6 +712,7 @@ window.receiveNative=(type,value) => {
    return;
   case 'loadError': app.textContent='打开论文工作区失败。'+value; return;
   case 'saved': saveReceipt(true,value); return;
+  case 'backupFinished': stationBackupBusy=false; render(); toast(value); return;
   case 'saveError': saveReceipt(false,value); return;
   case 'error':
   case 'providerNotice': toast(value); return;

@@ -5,7 +5,7 @@
 const wordModelStops=new Map();
 function stopWordModel(target){wordModelStops.get(target)?.abort()}
 async function wordModel(kind,ai,input,target,progress){
- const local=accessOS==='macOS'&&db.providers.some(p=>p.id===ai.provider&&p.format==='codexCLI');
+ const local=(accessOS==='macOS'||!!globalThis.window?.xiangxiWindows)&&db.providers.some(p=>p.id===ai.provider&&p.format==='codexCLI');
  if(!local&&kind!=='wordRevision')return flowAI(kind,ai,input);
  const stop=new AbortController();
  wordModelStops.set(target,stop);

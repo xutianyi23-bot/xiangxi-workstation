@@ -1,61 +1,53 @@
-# 相析 macOS 构建与验证
+<p align="center"><img src="web/xiangxi.svg" width="84" alt="相析"></p>
 
-本目录包含两个独立应用。相析主工作站管理课题、文献、日历、实验和汇报。相析-论文工作站用于整理期刊样本、复算数据、生成稿件、筛查问题和逐条确认 Word 修改。两个应用共用原生文件处理与部分界面代码，构建时请保留整个目录。
+# 相析 · Xiangxi
 
-## 准备环境
+相析为生物、化学、环境和材料方向的研究者提供两款桌面应用。可以从一篇文献开始规划实验，也可以直接带着数据表和手稿进入论文工作站。
 
-使用 Mac、Xcode 命令行工具、macOS SDK 和 Bash。运行测试还需带有桌面登录会话的 macOS、Node.js 22 或更高版本和 Python 3.9 或更高版本。DMG 打包工具单独安装到项目下的 `build/`，不会加入应用。所有命令从本目录运行。
+## 下载安装
 
-## 测试
+| 应用 | macOS 13+ · Apple 芯片和 Intel | Windows 10 / 11 · x64 |
+| --- | --- | --- |
+| **相析 1.0.9** | [下载 DMG](https://github.com/xutianyi23-bot/xiangxi-workstation/releases/download/v1.0.9/Xiangxi-1.0.9-macOS-universal.dmg) | [下载 EXE](https://github.com/xutianyi23-bot/xiangxi-workstation/releases/download/v1.0.9/Xiangxi-1.0.9-Windows-x64.exe) |
+| **相析 · 论文工作站 0.2.3** | [下载 DMG](https://github.com/xutianyi23-bot/xiangxi-workstation/releases/download/v1.0.9/Xiangxi-Paper-Station-0.2.3-macOS-universal.dmg) | [下载 EXE](https://github.com/xutianyi23-bot/xiangxi-workstation/releases/download/v1.0.9/Xiangxi-Paper-Station-0.2.3-Windows-x64.exe) |
 
-```bash
-bash scripts/test.sh
-```
+[校验文件 SHA-256](https://github.com/xutianyi23-bot/xiangxi-workstation/releases/download/v1.0.9/SHA256SUMS.txt) · [macOS 对应源码](https://github.com/xutianyi23-bot/xiangxi-workstation/tree/macos-1.0.9-paper-0.2.3) · [Windows 对应源码](https://github.com/xutianyi23-bot/xiangxi-workstation/tree/v1.0.9)
 
-测试使用模拟课题、合成 PDF、临时 DOCX 和本地表格。WebKit 使用隔离数据存储和临时工作区，测试结束后删除测试数据。真实文件读写经过应用的 Swift 处理代码。网络模型使用预设回复，模拟邮件使用本地收件样本。测试不会要求账户登录、读取个人资料或写入正式工作区。
+- **macOS** 打开 DMG，将应用拖入「应用程序」。应用采用本地临时签名，未经 Developer ID 签名和 Apple 公证。
+- **Windows** 下载 EXE 后直接运行。需要 .NET Framework 4.8 和 [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/)。EXE 未做代码签名。
+- **升级前** 请先用旧版备份工作区和外链原件。两款应用各自保存数据，可以只安装其中一款。
 
-在已安装 Rosetta 的 Apple 芯片 Mac 上，可单独运行 Intel 测试。
+## 先用哪一款
 
-```bash
-TEST_ARCH=x86_64 bash scripts/test.sh
-```
+### 相析 · 从课题到组会
 
-## 构建通用应用
+在「我的课题」旁点「＋ 添加」，为同一个研究问题建立多个实验体系。把参考文献、实验方案、对照组和测量结果归到对应体系，再用日历安排下一次实验。准备组会时，可以把阶段结果整理成 PPTX 汇报。
 
-```bash
-bash scripts/build.sh
-bash scripts/build_paper_station.sh
-```
+已有一批资料时，可从文件夹或 ZIP 导入。先检查分类结果，再确认归档。导入过程中可以暂停，下次打开时继续。
 
-- 主应用生成在 `build/<版本>/相析.app`。
-- 论文应用生成在 `build/paper-station/<版本>/相析-论文工作站.app`。
-- 两个脚本也会生成 ZIP 并校验。均使用本地临时签名，没有开发者证书签名和 Apple 公证。
+### 论文工作站 · 从数据到改稿
 
-## 制作 DMG
+1. 按刊名或 ISSN 查找目标期刊，从 Crossref 和 Europe PMC 检索题录，导入有权使用的样刊。
+2. 导入 CSV、TSV 或 XLSX，按列和分组复算数值。已有手稿时也可以直接从 DOCX 开始。
+3. 在「稿件筛查」中选出要处理的问题，逐条确认数值、图表和结论修改。每次修订另存版本，方便回看原稿。
 
-先运行上方两个构建脚本。首次安装工具需要访问 Python 软件包源。
+## 数据和模型
 
-```bash
-python3 -m pip install --target build/dmg-tools -r scripts/requirements-dmg.txt
-PYTHONPATH="$PWD/build/dmg-tools" python3 -B scripts/build_dmg.py
-```
+工作区保存在本机。可选模型接口包括 Chat Completions、Responses、Anthropic Messages 和本机 Codex CLI。调用在线服务会向所选服务商发送本次任务所需的材料，可能产生费用。请先确认保密要求和数据授权，并自行核对引用、数值及模型生成的结论。
 
-生成的镜像位于 `build/macOS/`。脚本会验证镜像、只读挂载，检查拖拽目标、Finder 图标位置和两种处理器架构，再把应用复制到临时目录，复核代码签名和每个文件的内容。整个过程不会把应用写入本机的“应用程序”目录。
+文献全文访问取决于开放许可和个人或机构授权。邮箱、机构登录和模型密钥由使用者自行配置。提交问题时请使用虚构样例，避免附上未发表的论文、个人邮箱、工作区备份或密钥。
 
-## 主要目录
+## 开发与反馈
 
-| 路径 | 作用 |
-| --- | --- |
-| `macos/` | Swift、Objective-C、原生文件处理、资源和主应用信息 |
-| `web/` | 主应用界面、公共组件、图表与数据处理 |
-| `paper-station/` | 论文工作站的界面、协作与稿件审核流程 |
-| `scripts/` | 资源组装、双架构构建、DMG 制作与测试入口 |
-| `tests/` | 脚本测试、原生文件测试和 WebKit 交互回归 |
+| 环境 | 在仓库根目录运行 | 详细说明 |
+| --- | --- | --- |
+| macOS | `bash scripts/build.sh` 和 `bash scripts/build_paper_station.sh` | [双架构构建、测试与 DMG 打包](MACOS.md) |
+| Windows | `python scripts/build_windows.py` | [组件校验、构建与实机自测](WINDOWS.md) |
 
-## 运行时说明
+原生实现位于 `macos/` 和 `windows/`，共用界面位于 `web/`，论文工作站位于 `paper-station/`。测试在 `tests/` 中。
 
-系统最低版本为 macOS 13。主工作站的自定义汇报模板、邮件读取等辅助功能需要可用的 Python 3。在线模型、论文提供商、邮件、语音和本地 Codex 需要各自的配置或授权。两款应用使用独立的数据目录。论文工作站首次启动会读取主应用已配置的服务商信息。
+欢迎通过 [Issues](https://github.com/xutianyi23-bot/xiangxi-workstation/issues) 提交系统版本、应用版本、复现步骤和预期结果。修改共用界面时，请同时检查两个应用。
 
 ## 许可
 
-© 2026 徐天翼（笔名：鸡腿堡）。本项目按 GNU GPL 第 3 版（GPL-3.0-only）发布，详见 [LICENSE.md](LICENSE.md)。分发修改版时，须按同一许可证提供相应源码并保留相关声明。
+© 2026 徐天翼（笔名：鸡腿堡）。项目源码采用 [GPL-3.0-only](LICENSE.md)。第三方组件保留各自的许可，详见 [Windows 组件说明](windows/licenses/组件说明.txt)。

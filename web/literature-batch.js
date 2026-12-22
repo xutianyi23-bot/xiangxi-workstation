@@ -5,7 +5,7 @@ let activeDownload=null;
 function askBatch(op,args,signal,onProgress){
  const requestID=uid();
  const paper=op==='workflowAI'&&['wordRevision','paperWhole','stationDataPlan','stationScreen','stationLogic','stationFigure','stationWordDraft','stationReview','paperOutline','paperSection'].includes(args.kind);
- const localPaper=paper&&accessOS==='macOS'&&db.providers.some(p=>p.id===args.provider&&p.format==='codexCLI');
+ const localPaper=paper&&(accessOS==='macOS'||!!globalThis.window?.xiangxiWindows)&&db.providers.some(p=>p.id===args.provider&&p.format==='codexCLI');
  return new Promise((resolve,reject)=>{
   const waitForNative=localPaper||['pickDeckTemplate','mailCredential','diagramImage','chooseWorkspace','commitWorkspace','thesisTemplate','wordLink','stationSelectData','stationSelectCorpus'].includes(op);
   const stopped=paper?'已停止本次稿件任务。':['readAttachment','readingAI'].includes(op)?'已停止阅读。':'已终止导入。';
